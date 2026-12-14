@@ -77,8 +77,8 @@ h1,.endtitle{font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.03
 .float.plus{color:var(--lime)}
 .float.minus{color:var(--paper)}
 .miss{position:absolute;z-index:4;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid var(--paper);pointer-events:none;animation:missfade .45s forwards}
-.lens{position:absolute;z-index:7;width:76px;height:76px;margin:-112px 0 0 -38px;border-radius:50%;border:4px solid var(--lime);box-shadow:0 10px 30px rgba(8,17,30,.6);background:#fff;overflow:hidden;pointer-events:none;display:none}
-.lens::after{content:"";position:absolute;z-index:1;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid var(--lime)}
+.lens{position:absolute;z-index:7;width:60px;height:60px;margin:-92px 0 0 -30px;border-radius:50%;border:3px solid var(--lime);box-shadow:0 10px 30px rgba(8,17,30,.6);background:#fff;overflow:hidden;pointer-events:none;display:none}
+.lens::after{content:"";position:absolute;z-index:1;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;border:2px solid var(--lime)}
 canvas.clean{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;border-radius:var(--rl)}
 canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .tools{position:relative;width:100%;max-width:560px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px max(12px,env(safe-area-inset-bottom));background:#fff}
@@ -426,7 +426,7 @@ function anim(){
 // A lupa a valódi állapotot mutatja: a káoszos kép + a már rendbe tett részek.
 // Csak nyomva tartva látszik, felengedéskor (kattintás után) azonnal eltűnik.
 let holding = false, holdT;
-const lensCv = $("#lensCv"), lctx = lensCv.getContext("2d"), LZ = 2.4, LS = 68;
+const lensCv = $("#lensCv"), lctx = lensCv.getContext("2d"), LZ = 2.4, LS = 54;
 function lensAt(e){
   const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   lens.style.left = x + "px"; lens.style.top = y + "px";
