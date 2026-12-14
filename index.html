@@ -27,7 +27,7 @@ em{font-style:normal;background:linear-gradient(transparent 58%,var(--lime) 58%)
 #start,#end{overflow-y:auto;background:#fff}
 .wrap{width:100%;max-width:460px;margin:auto;padding:max(24px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--gap)}
 .top{display:flex;justify-content:center;margin-bottom:16px}
-#start .pic{width:100%;aspect-ratio:16/9;border-radius:var(--rl);overflow:hidden}
+#start .pic{width:100%;aspect-ratio:4/3;border-radius:var(--rl);overflow:hidden}
 .head{display:flex;flex-direction:column;align-items:center;gap:10px}
 #start .pic div{width:100%;height:100%;background:url("assets/img/receptie-haos.jpg") 50% 65%/cover;animation:kenburns 14s ease-in-out infinite alternate}
 .kicker{font-size:17px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--olive)}
@@ -231,28 +231,28 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 // x, y = középpont a kép %-ában; r = sugár a képszélesség %-ában (receptie-haos.jpg). ?edit=1 → koppintásra kiírja a pontot.
 // Pályák. x, y = középpont a kép %-ában; r = sugár a képszélesség %-ában. ?edit=1 → koppintásra kiírja a pontot.
 const LEVELS = [
- { name:"Biroul", fy:46, img:"birou-haos.jpg", after:"birou-rendezett.jpg", spots:[
+ { name:"Biroul", fy:44, img:"birou-haos.jpg", after:"birou-rendezett.jpg", spots:[
   {x:14.6,y:42.8,r:10,prob:"Planner pe perete",         title:"Agenda <em>întregii echipe</em>", text:"Medici, asistente și cabinete, într-un singur loc."},
   {x:25,y:75,  r:11, prob:"Bibliorafturi pline",        title:"Arhivă <em>digitală</em>", text:"Documentele clinicii, găsite în câteva secunde."},
   {x:88,y:74.8,r:9,  prob:"Bonuri și facturi restante", title:"Încasări <em>urmărite</em>", text:"Vezi imediat cine are plăți restante."},
   {x:45,y:81.8,r:9,  prob:"Tabel cu marker",            title:"Rapoarte <em>automate</em>", text:"Venituri și tratamente, în rapoarte clare."},
   {x:62.8,y:79.1,r:6,prob:"CD-uri cu CT",               title:"Imagistică <em>în fișă</em>", text:"Fără CD-uri pierdute, imaginile sunt la pacient."},
   {x:51.6,y:63.6,r:7,prob:"Ture scrise pe hârtie",      title:"Programul <em>medicilor</em>", text:"Turele echipei, vizibile pentru toți."}]},
- { name:"Recepția", fy:42, img:"receptie-haos.jpg", after:"receptie-rendezett.jpg", spots:[
+ { name:"Recepția", fy:40, img:"receptie-haos.jpg", after:"receptie-rendezett.jpg", spots:[
   {x:30,y:80.5,r:15, prob:"Agendă pe hârtie",       title:"Calendar digital <em>dROOT</em>", text:"Toate programările într-un singur loc."},
   {x:9, y:70,  r:11, prob:"Post-it-uri pe monitor", title:"Totul în <em>fișa pacientului</em>", text:"Notițele rămân la pacient, nu pe bilețele."},
   {x:55,y:53.5,r:9,  prob:"Teanc de dosare",        title:"Fișă digitală, <em>oriunde</em>", text:"Istoric și radiografii, la un click distanță."},
   {x:56,y:71.5,r:11, prob:"Facturi și calculator",  title:"<em>Factura în SPV</em>, direct", text:"Facturezi din program, fără copiat de mână."},
   {x:58,y:61,  r:7,  prob:"Formular pe hârtie",     title:"<em>Fișa de acasă</em>", text:"Pacientul completează datele înainte să vină."},
   {x:42,y:29.5,r:9,  prob:"Pacientul întârzie",     title:"<em>Reminder</em> SMS și email", text:"Memento automat, mai puține scaune goale."}]},
- { name:"Cabinetul", fy:50, img:"cabinet-haos.jpg", after:"cabinet-rendezett.jpg", spots:[
+ { name:"Cabinetul", fy:52, img:"cabinet-haos.jpg", after:"cabinet-rendezett.jpg", spots:[
   {x:25,y:12.8,r:9,  prob:"Radiografii pe negatoscop",  title:"Radiografii <em>în fișă</em>", text:"Imaginile RX și CT, deschise lângă pacient."},
   {x:63.5,y:55,r:9,  prob:"Fișă parodontală pe hârtie", title:"Fișa parodontală <em>digitală</em>", text:"Completezi rapid, totul se salvează automat."},
   {x:55.5,y:72.5,r:9,prob:"Plan scris de mână",         title:"Plan de tratament <em>clar</em>", text:"Etape și prețuri, ușor de explicat pacientului."},
   {x:91,y:74,  r:9,  prob:"Consimțământ pe hârtie",     title:"Semnătură <em>pe tabletă</em>", text:"Pacientul semnează digital, direct în fișă."},
   {x:86.5,y:21.6,r:9,prob:"Stoc terminat",              title:"Stocuri <em>sub control</em>", text:"Vezi la timp ce materiale se termină."},
   {x:64.2,y:24,r:6,  prob:"Bilețel: cine urmează?",     title:"Agenda <em>zilei</em>", text:"Știi mereu cine urmează și pentru ce vine."}]},
- { name:"Acasă, seara", fy:44, img:"acasa-haos.jpg", after:"acasa-rendezett.jpg", spots:[
+ { name:"Acasă, seara", fy:46, img:"acasa-haos.jpg", after:"acasa-rendezett.jpg", spots:[
   {x:13.2,y:77.8,r:12,prob:"Dosare luate acasă",        title:"Fișele, <em>oriunde</em> ești", text:"Datele pacienților, în siguranță, fără hârtii acasă."},
   {x:57.8,y:77.4,r:6, prob:"Mesaje la miezul nopții",   title:"Clinica <em>în telefon</em>", text:"Agenda și pacienții, în aplicația de mobil."},
   {x:26.5,y:65.5,r:11,prob:"Bilețele pe laptop",        title:"Totul <em>într-un singur loc</em>", text:"Notițe, pacienți și programări, în același program."},
