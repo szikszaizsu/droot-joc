@@ -468,17 +468,14 @@ function hit(i, px, py){
   addScore(pts);
   stage.querySelectorAll(".spot.hint").forEach(h => h.remove());
   drawSpot(s, "found"); burst(px, py);
-  // a rendrakó kör fedje le az egész tárgyat, de ne érjen a többi tárgyhoz
-  const AR = 1344 / 756; let rr = s.r * 2.1;
-  SPOTS.forEach((o, k) => { if (k !== i) rr = Math.min(rr, Math.hypot(o.x - s.x, (o.y - s.y) * AR) - o.r * 0.9); });
-  reveal({ x:s.x, y:s.y, r:Math.max(rr / 1.15, s.r), dur:700 });
+  // a tárgyak nem egyenként tűnnek el: a pálya végén egyszerre tisztul ki az egész kép
   floatText(s.x, s.y - s.r * .6, `+${pts}${c > 1 ? ` <small style="font-size:22px">×${c}</small>` : ""}`, "plus");
   $("#dots").children[i].classList.add("ok");
   sfx.hit(c); buzz(c > 1 ? [20, 40, 30] : 30);
   toast(s);
   if (S.found.size === SPOTS.length) {
     S.running = false; clearInterval(timer);
-    setTimeout(() => { stage.querySelectorAll(".spot").forEach(e => { e.style.transition = "opacity .4s"; e.style.opacity = 0; }); reveal({ x:s.x, y:s.y, full:true, dur:1200 }); $("#tip").textContent = "Ordine. Asta face dROOT."; }, 700);
+    setTimeout(() => { stage.querySelectorAll(".spot").forEach(e => { e.style.transition = "opacity .4s"; e.style.opacity = 0; }); reveal({ x:50, y:50, full:true, dur:1400 }); $("#tip").textContent = "Ordine. Asta face dROOT."; }, 700);
     setTimeout(finish, 2900);
   }
 }
