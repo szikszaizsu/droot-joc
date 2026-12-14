@@ -276,7 +276,7 @@ const LEVELS = [
   {x:56,y:71.5,r:11, prob:"Facturi și calculator",  title:"<em>Factura în SPV</em>, direct", text:"Facturezi din program, fără copiat de mână."},
   {x:58,y:61,  r:7,  prob:"Formular pe hârtie",     title:"<em>Fișa de acasă</em>", text:"Pacientul completează datele înainte să vină."},
   {x:42,y:29.5,r:9,  prob:"Pacientul întârzie",     title:"<em>Reminder</em> SMS și email", text:"Memento automat, mai puține scaune goale."}]},
- { name:"Cabinetul", fy:52, img:"cabinet-haos.jpg", after:"cabinet-rendezett.jpg", spots:[
+ { name:"Cabinetul", fy:52, img:"cabinet-haos.jpg", after:"cabinet-rendezett.jpg", patch:"cabinet-curat.jpg", spots:[
   {x:25,y:12.8,r:9,  prob:"Radiografii pe negatoscop",  title:"Radiografii <em>în fișă</em>", text:"Imaginile RX și CT, deschise lângă pacient."},
   {x:63.5,y:55,r:9,  prob:"Fișă parodontală pe hârtie", title:"Fișa parodontală <em>digitală</em>", text:"Completezi rapid, totul se salvează automat."},
   {x:55.5,y:72.5,r:9,prob:"Plan scris de mână",         title:"Plan de tratament <em>clar</em>", text:"Etape și prețuri, ușor de explicat pacientului."},
@@ -346,7 +346,7 @@ function start(){
   const li = nextIdx(); L = LEVELS[li]; SPOTS = L.spots; curLi = li;
   $("#scene").src = "assets/img/" + L.img; $("#baBefore").src = "assets/img/" + L.img; $("#baAfter").src = "assets/img/" + L.after;
   $("#countLvl").textContent = L.name;
-  reveals = []; calm = new Image(); calm.src = "assets/img/" + L.after;
+  reveals = []; calm = new Image(); calm.src = "assets/img/" + L.after; patch = new Image(); patch.src = "assets/img/" + (L.patch || L.after);
   S = { found:new Set(), left:GAME_TIME, score:0, combo:1, maxCombo:1, lastHit:0, running:false, misses:0 };
   stage.querySelectorAll(".spot,.miss,.float").forEach(e => e.remove());
   $("#dots").innerHTML = SPOTS.map(() => "<i></i>").join("");
@@ -501,7 +501,7 @@ function toast(s){
 
 /* ---------- varázslatos rendrakás: találatnál a rendezett kép tűnik elő ---------- */
 const cleanCv = $("#clean"), cctx = cleanCv.getContext("2d");
-let calm = new Image(), reveals = [], cleanRun = false;
+let calm = new Image(), patch = new Image(), reveals = [], cleanRun = false;
 const soft = document.createElement("canvas"), sctx = soft.getContext("2d");
 function sizeClean(){ const r = stage.getBoundingClientRect(), d = devicePixelRatio || 1; cleanCv.width = r.width * d; cleanCv.height = r.height * d; cctx.setTransform(d, 0, 0, d, 0, 0); drawClean(performance.now() + 1e5); }
 function drawClean(t){
@@ -510,13 +510,14 @@ function drawClean(t){
   reveals.forEach(v => {
     const p = Math.min((t - v.t0) / v.dur, 1); if (p < 1) active = true; if (p <= 0) return;
     const e = 1 - Math.pow(1 - p, 3), R = v.full ? Math.hypot(w, h) * e : v.r * w / 100 * 1.15 * e;
-    if (!(calm.complete && calm.naturalWidth) || R <= 0) return;
+    const src = v.full ? calm : patch;
+    if (!(src.complete && src.naturalWidth) || R <= 0) return;
     const cx = v.x * w / 100, cy = v.y * h / 100;
     // lágy szélű kör: külön vásznon a rendezett kép, a szélén áttetszőbe fut
     const d = devicePixelRatio || 1;
     if (soft.width !== cleanCv.width || soft.height !== cleanCv.height) { soft.width = cleanCv.width; soft.height = cleanCv.height; }
     sctx.setTransform(d, 0, 0, d, 0, 0); sctx.globalCompositeOperation = "source-over"; sctx.clearRect(0, 0, w, h);
-    sctx.filter = (!v.full && L.tone) || "none"; sctx.drawImage(calm, 0, 0, w, h); sctx.filter = "none";
+    sctx.filter = (!v.full && L.tone) || "none"; sctx.drawImage(src, 0, 0, w, h); sctx.filter = "none";
     const g = sctx.createRadialGradient(cx, cy, R * (v.full ? .9 : .8), cx, cy, R);
     g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
     sctx.globalCompositeOperation = "destination-in"; sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
