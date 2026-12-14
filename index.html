@@ -125,7 +125,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 @keyframes promoin{from{opacity:0;transform:scale(.85) rotate(-2deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
 
-@keyframes kenburns{from{transform:scale(1) translateY(0)}to{transform:scale(1.12) translateY(-3%)}}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.05)}}
 @keyframes glow{50%{box-shadow:0 0 0 10px rgba(201,226,2,.18),0 0 40px rgba(201,226,2,.35)}}
 @keyframes pop{from{transform:scale(.4)}}
 @keyframes ring{from{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
@@ -231,28 +231,28 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 // x, y = középpont a kép %-ában; r = sugár a képszélesség %-ában (receptie-haos.jpg). ?edit=1 → koppintásra kiírja a pontot.
 // Pályák. x, y = középpont a kép %-ában; r = sugár a képszélesség %-ában. ?edit=1 → koppintásra kiírja a pontot.
 const LEVELS = [
- { name:"Recepția", img:"receptie-haos.jpg", after:"receptie-rendezett.jpg", spots:[
+ { name:"Recepția", fy:42, img:"receptie-haos.jpg", after:"receptie-rendezett.jpg", spots:[
   {x:30,y:80.5,r:15, prob:"Agendă pe hârtie",       title:"Calendar digital <em>dROOT</em>", text:"Toate programările într-un singur loc."},
   {x:9, y:70,  r:11, prob:"Post-it-uri pe monitor", title:"Totul în <em>fișa pacientului</em>", text:"Notițele rămân la pacient, nu pe bilețele."},
   {x:55,y:53.5,r:9,  prob:"Teanc de dosare",        title:"Fișă digitală, <em>oriunde</em>", text:"Istoric și radiografii, la un click distanță."},
   {x:56,y:71.5,r:11, prob:"Facturi și calculator",  title:"<em>Factura în SPV</em>, direct", text:"Facturezi din program, fără copiat de mână."},
   {x:58,y:61,  r:7,  prob:"Formular pe hârtie",     title:"<em>Fișa de acasă</em>", text:"Pacientul completează datele înainte să vină."},
   {x:42,y:29.5,r:9,  prob:"Pacientul întârzie",     title:"<em>Reminder</em> SMS și email", text:"Memento automat, mai puține scaune goale."}]},
- { name:"Cabinetul", img:"cabinet-haos.jpg", after:"cabinet-rendezett.jpg", spots:[
+ { name:"Cabinetul", fy:50, img:"cabinet-haos.jpg", after:"cabinet-rendezett.jpg", spots:[
   {x:25,y:12.8,r:9,  prob:"Radiografii pe negatoscop",  title:"Radiografii <em>în fișă</em>", text:"Imaginile RX și CT, deschise lângă pacient."},
   {x:63.5,y:55,r:9,  prob:"Fișă parodontală pe hârtie", title:"Fișa parodontală <em>digitală</em>", text:"Completezi rapid, totul se salvează automat."},
   {x:55.5,y:72.5,r:9,prob:"Plan scris de mână",         title:"Plan de tratament <em>clar</em>", text:"Etape și prețuri, ușor de explicat pacientului."},
   {x:91,y:74,  r:9,  prob:"Consimțământ pe hârtie",     title:"Semnătură <em>pe tabletă</em>", text:"Pacientul semnează digital, direct în fișă."},
   {x:86.5,y:21.6,r:9,prob:"Stoc terminat",              title:"Stocuri <em>sub control</em>", text:"Vezi la timp ce materiale se termină."},
   {x:64.2,y:24,r:6,  prob:"Bilețel: cine urmează?",     title:"Agenda <em>zilei</em>", text:"Știi mereu cine urmează și pentru ce vine."}]},
- { name:"Biroul", img:"birou-haos.jpg", after:"birou-rendezett.jpg", spots:[
+ { name:"Biroul", fy:46, img:"birou-haos.jpg", after:"birou-rendezett.jpg", spots:[
   {x:14.6,y:42.8,r:10,prob:"Planner pe perete",         title:"Agenda <em>întregii echipe</em>", text:"Medici, asistente și cabinete, într-un singur loc."},
   {x:25,y:75,  r:11, prob:"Bibliorafturi pline",        title:"Arhivă <em>digitală</em>", text:"Documentele clinicii, găsite în câteva secunde."},
   {x:88,y:74.8,r:9,  prob:"Bonuri și facturi restante", title:"Încasări <em>urmărite</em>", text:"Vezi imediat cine are plăți restante."},
   {x:45,y:81.8,r:9,  prob:"Tabel cu marker",            title:"Rapoarte <em>automate</em>", text:"Venituri și tratamente, în rapoarte clare."},
   {x:62.8,y:79.1,r:6,prob:"CD-uri cu CT",               title:"Imagistică <em>în fișă</em>", text:"Fără CD-uri pierdute, imaginile sunt la pacient."},
   {x:51.6,y:63.6,r:7,prob:"Ture scrise pe hârtie",      title:"Programul <em>medicilor</em>", text:"Turele echipei, vizibile pentru toți."}]},
- { name:"Acasă, seara", img:"acasa-haos.jpg", after:"acasa-rendezett.jpg", spots:[
+ { name:"Acasă, seara", fy:50, img:"acasa-haos.jpg", after:"acasa-rendezett.jpg", spots:[
   {x:13.2,y:77.8,r:12,prob:"Dosare luate acasă",        title:"Fișele, <em>oriunde</em> ești", text:"Datele pacienților, în siguranță, fără hârtii acasă."},
   {x:57.8,y:77.4,r:6, prob:"Mesaje la miezul nopții",   title:"Clinica <em>în telefon</em>", text:"Agenda și pacienții, în aplicația de mobil."},
   {x:26.5,y:65.5,r:11,prob:"Bilețele pe laptop",        title:"Totul <em>într-un singur loc</em>", text:"Notițe, pacienți și programări, în același program."},
@@ -297,7 +297,7 @@ $("#mute").onclick = () => { muted = !muted; store.set("droot-mute", muted ? "1"
 function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
 function nextIdx(){ return (+store.get("droot-next") || 0) % LEVELS.length; }
 function showBest(){ const b = +store.get("droot-best") || 0; $("#best").innerHTML = b ? `Recordul tău: <b>${b}</b> puncte` : "";
-  const i = nextIdx(); $("#startPic").style.backgroundImage = `url(assets/img/${LEVELS[i].img})`; $("#lvlKicker").textContent = `Nivelul ${i + 1} din ${LEVELS.length} · ${LEVELS[i].name}`; }
+  const i = nextIdx(); $("#startPic").style.backgroundImage = `url(assets/img/${LEVELS[i].img})`; $("#startPic").style.backgroundPosition = `50% ${LEVELS[i].fy}%`; $("#lvlKicker").textContent = `Nivelul ${i + 1} din ${LEVELS.length} · ${LEVELS[i].name}`; }
 showBest();
 
 const RING = 2 * Math.PI * 26;
