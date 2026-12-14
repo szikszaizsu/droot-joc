@@ -77,8 +77,8 @@ h1,.endtitle{font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.03
 .float.plus{color:var(--lime)}
 .float.minus{color:var(--paper)}
 .miss{position:absolute;z-index:4;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid var(--paper);pointer-events:none;animation:missfade .45s forwards}
-.lens{position:absolute;z-index:7;width:76px;height:76px;margin:-112px 0 0 -38px;border-radius:50%;border:4px solid var(--lime);box-shadow:0 10px 30px rgba(8,17,30,.6);background-repeat:no-repeat;pointer-events:none;display:none}
-.lens::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid var(--lime)}
+.lens{position:absolute;z-index:7;width:76px;height:76px;margin:-112px 0 0 -38px;border-radius:50%;border:4px solid var(--lime);box-shadow:0 10px 30px rgba(8,17,30,.6);background:#fff;overflow:hidden;pointer-events:none;display:none}
+.lens::after{content:"";position:absolute;z-index:1;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid var(--lime)}
 canvas.clean{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;border-radius:var(--rl)}
 canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .tools{position:relative;width:100%;max-width:560px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px max(12px,env(safe-area-inset-bottom));background:#fff}
@@ -186,7 +186,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <canvas class="clean" id="clean"></canvas>
     <div class="vig"></div>
     <canvas class="fx" id="fx"></canvas>
-    <div class="lens" id="lens"></div>
+    <div class="lens" id="lens"><canvas id="lensCv" style="width:100%;height:100%;display:block;border-radius:50%"></canvas></div>
   </div></div>
   <div class="toast" id="toast"><div><s id="tProb"></s><b id="tTitle"></b><p id="tText"></p></div></div>
   <div class="tools">
@@ -270,7 +270,7 @@ const LEVELS = [
   {x:91,y:74,  r:9,  prob:"Consimțământ pe hârtie",     title:"Semnătură <em>pe tabletă</em>", text:"Pacientul semnează digital, direct în fișă."},
   {x:86.5,y:21.6,r:9,prob:"Stoc terminat",              title:"Stocuri <em>sub control</em>", text:"Vezi la timp ce materiale se termină."},
   {x:64.2,y:24,r:6,  prob:"Bilețel: cine urmează?",     title:"Agenda <em>zilei</em>", text:"Știi mereu cine urmează și pentru ce vine."}]},
- { name:"Acasă, seara", fy:46, img:"acasa-haos.jpg", after:"acasa-rendezett.jpg", spots:[
+ { name:"Acasă, seara", fy:46, tone:"brightness(.58) sepia(.45) saturate(1.15)", img:"acasa-haos.jpg", after:"acasa-rendezett.jpg", spots:[
   {x:13.2,y:77.8,r:12,prob:"Dosare luate acasă",        title:"Fișele, <em>oriunde</em> ești", text:"Datele pacienților, în siguranță, fără hârtii acasă."},
   {x:57.8,y:77.4,r:6, prob:"Mesaje la miezul nopții",   title:"Clinica <em>în telefon</em>", text:"Agenda și pacienții, în aplicația de mobil."},
   {x:26.5,y:65.5,r:11,prob:"Bilețele pe laptop",        title:"Totul <em>într-un singur loc</em>", text:"Notițe, pacienți și programări, în același program."},
@@ -410,31 +410,31 @@ function anim(){
 }
 
 /* ---------- lupa + célzás ---------- */
+// A lupa a valódi állapotot mutatja: a káoszos kép + a már rendbe tett részek.
+// Csak nyomva tartva látszik, felengedéskor (kattintás után) azonnal eltűnik.
 let holding = false, holdT;
+const lensCv = $("#lensCv"), lctx = lensCv.getContext("2d"), LZ = 2.4, LS = 68;
 function lensAt(e){
-  const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, Z = 2.4;
+  const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   lens.style.left = x + "px"; lens.style.top = y + "px";
-  lens.style.backgroundImage = `url(${$("#scene").src})`;
-  lens.style.backgroundSize = `${b.width * Z}px ${b.height * Z}px`;
-  lens.style.backgroundPosition = `${-x * Z + 34}px ${-y * Z + 34}px`;
+  const d = devicePixelRatio || 1, img = $("#scene"), half = LS / 2 / LZ;
+  if (lensCv.width !== LS * d) { lensCv.width = LS * d; lensCv.height = LS * d; }
+  lctx.setTransform(d, 0, 0, d, 0, 0); lctx.clearRect(0, 0, LS, LS);
+  if (img.naturalWidth) { const nx = img.naturalWidth / b.width, ny = img.naturalHeight / b.height;
+    lctx.drawImage(img, (x - half) * nx, (y - half) * ny, 2 * half * nx, 2 * half * ny, 0, 0, LS, LS); }
+  const cd = cleanCv.width / b.width;
+  lctx.drawImage(cleanCv, (x - half) * cd, (y - half) * cd, 2 * half * cd, 2 * half * cd, 0, 0, LS, LS);
 }
+function hideLens(){ holding = false; clearTimeout(holdT); lens.style.display = "none"; }
 stage.addEventListener("pointerdown", e => {
   if (!S.running && !EDIT) return;
   stage.setPointerCapture(e.pointerId); holding = true;
   lensAt(e); clearTimeout(holdT);
   holdT = setTimeout(() => { if (holding) lens.style.display = "block"; }, 160);
 });
-stage.addEventListener("pointermove", e => {
-  if (holding) lensAt(e);
-  else if (e.pointerType === "mouse" && S.running) { lensAt(e); lens.style.display = "block"; }
-});
-stage.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !holding) lens.style.display = "none"; });
-stage.addEventListener("pointerup", e => {
-  if (!holding) return; holding = false; clearTimeout(holdT);
-  if (e.pointerType !== "mouse") lens.style.display = "none";
-  guess(e);
-});
-stage.addEventListener("pointercancel", () => { holding = false; lens.style.display = "none"; });
+stage.addEventListener("pointermove", e => { if (holding) lensAt(e); });
+stage.addEventListener("pointerup", e => { if (!holding) return; hideLens(); guess(e); });
+stage.addEventListener("pointercancel", hideLens);
 
 function guess(e){
   const b = stage.getBoundingClientRect();
@@ -455,7 +455,10 @@ function hit(i, px, py){
   addScore(pts);
   stage.querySelectorAll(".spot.hint").forEach(h => h.remove());
   drawSpot(s, "found"); burst(px, py);
-  reveal({ x:s.x, y:s.y, r:s.r, dur:700 });
+  // a rendrakó kör fedje le az egész tárgyat, de ne érjen a többi tárgyhoz
+  const AR = 1344 / 756; let rr = s.r * 2.1;
+  SPOTS.forEach((o, k) => { if (k !== i) rr = Math.min(rr, Math.hypot(o.x - s.x, (o.y - s.y) * AR) - o.r * 0.9); });
+  reveal({ x:s.x, y:s.y, r:Math.max(rr / 1.15, s.r), dur:700 });
   floatText(s.x, s.y - s.r * .6, `+${pts}${c > 1 ? ` <small style="font-size:22px">×${c}</small>` : ""}`, "plus");
   $("#dots").children[i].classList.add("ok");
   sfx.hit(c); buzz(c > 1 ? [20, 40, 30] : 30);
@@ -486,6 +489,7 @@ function toast(s){
 /* ---------- varázslatos rendrakás: találatnál a rendezett kép tűnik elő ---------- */
 const cleanCv = $("#clean"), cctx = cleanCv.getContext("2d");
 let calm = new Image(), reveals = [], cleanRun = false;
+const soft = document.createElement("canvas"), sctx = soft.getContext("2d");
 function sizeClean(){ const r = stage.getBoundingClientRect(), d = devicePixelRatio || 1; cleanCv.width = r.width * d; cleanCv.height = r.height * d; cctx.setTransform(d, 0, 0, d, 0, 0); drawClean(performance.now() + 1e5); }
 function drawClean(t){
   const w = stage.clientWidth, h = stage.clientHeight; let active = false;
@@ -493,9 +497,18 @@ function drawClean(t){
   reveals.forEach(v => {
     const p = Math.min((t - v.t0) / v.dur, 1); if (p < 1) active = true; if (p <= 0) return;
     const e = 1 - Math.pow(1 - p, 3), R = v.full ? Math.hypot(w, h) * e : v.r * w / 100 * 1.15 * e;
-    cctx.save(); cctx.beginPath(); cctx.arc(v.x * w / 100, v.y * h / 100, R, 0, 7); cctx.clip();
-    if (calm.complete && calm.naturalWidth) cctx.drawImage(calm, 0, 0, w, h);
-    cctx.restore();
+    if (!(calm.complete && calm.naturalWidth) || R <= 0) return;
+    const cx = v.x * w / 100, cy = v.y * h / 100;
+    // lágy szélű kör: külön vásznon a rendezett kép, a szélén áttetszőbe fut
+    const d = devicePixelRatio || 1;
+    if (soft.width !== cleanCv.width || soft.height !== cleanCv.height) { soft.width = cleanCv.width; soft.height = cleanCv.height; }
+    sctx.setTransform(d, 0, 0, d, 0, 0); sctx.globalCompositeOperation = "source-over"; sctx.clearRect(0, 0, w, h);
+    sctx.filter = (!v.full && L.tone) || "none"; sctx.drawImage(calm, 0, 0, w, h); sctx.filter = "none";
+    const g = sctx.createRadialGradient(cx, cy, R * (v.full ? .9 : .8), cx, cy, R);
+    g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    sctx.globalCompositeOperation = "destination-in"; sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
+    sctx.globalCompositeOperation = "source-over";
+    cctx.save(); cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.drawImage(soft, 0, 0); cctx.restore();
   });
   return active;
 }
