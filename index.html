@@ -122,6 +122,13 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .promo .code{display:flex;align-items:center;gap:8px;width:100%;background:#fff;border-radius:999px;padding:6px 6px 6px 20px;margin-top:4px}
 .promo .code b{flex:1;text-align:left;font-size:22px;font-weight:900;letter-spacing:.12em}
 .promo .code button{height:46px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:17px;font-weight:800}
+.promo .stepbox{display:none;flex-direction:column;align-items:center;gap:12px;width:100%}
+.promo.step{background:var(--g4)}
+.promo.step .wonbox,.promo.step .lockbox{display:none}
+.promo.step .stepbox{display:flex}
+.pips{display:flex;gap:10px}
+.pips i{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--g3);display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:900;color:var(--g2)}
+.pips i.ok{background:var(--lime);border-color:var(--lime);color:var(--ink)}
 .promo .lockbox{display:none;flex-direction:column;align-items:center;gap:10px;width:100%}
 .promo.locked{background:var(--g4)}
 .promo.locked .wonbox{display:none}
@@ -160,7 +167,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
       <div class="kicker" id="lvlKicker">Joc · 60 de secunde</div>
       <h1>Găsește <em>haosul</em> din clinică.</h1>
     </div>
-    <p class="lead">6 probleme ascunse. Găsește-le pe toate, fără nicio greșeală, și primești <b style="color:var(--ink)">20% reducere</b>.</p>
+    <p class="lead">4 niveluri, câte 6 probleme ascunse. Treci-le pe toate fără nicio greșeală și la final primești <b style="color:var(--ink)">20% reducere</b>.</p>
     <div class="boxes">
       <div><b>6</b><span>probleme</span></div>
       <div><b>×4</b><span>combo</span></div>
@@ -218,12 +225,18 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
         <div class="pt">la abonamentul dROOT</div>
         <div class="code"><b id="pCode">DROOT20</b><button id="pCopy">Copiază</button></div>
       </div>
+      <div class="stepbox">
+        <div class="pk">Nivel trecut fără greșeală</div>
+        <div class="pips" id="pips"></div>
+        <div class="lt" id="stepText"></div>
+        <button class="btn" id="nextLvl">Nivelul următor →</button>
+      </div>
       <div class="lockbox">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#08111E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
         <div class="pv">−20%</div>
-        <div class="lt">Codul de reducere se deblochează doar dacă găsești toate cele 6 probleme, fără nicio greșeală.</div>
+        <div class="lt">Codul de reducere apare la final, dacă treci toate cele 4 niveluri fără nicio greșeală.</div>
         <div class="ls" id="lockStat"></div>
-        <button class="btn" id="retry">Încearcă din nou →</button>
+        <button class="btn" id="retry">Reia nivelul →</button>
       </div>
     </div>
     <div class="ba" id="ba">
@@ -278,7 +291,7 @@ const LEVELS = [
   {x:42.3,y:82.6,r:8,prob:"Socoteli cu calculatorul",   title:"Rapoarte <em>automate</em>", text:"Încasările zilei, calculate fără calculator."},
   {x:51.6,y:6.5,r:8, prob:"Lucru după miezul nopții",   title:"Seara e <em>a ta</em>", text:"Administrativul rămâne la clinică."}]}
 ];
-let L = LEVELS[0], SPOTS = L.spots;
+let L = LEVELS[0], SPOTS = L.spots, curLi = 0;
 const GAME_TIME = 60, MISS_PENALTY = 3, HINT_COST = 5, COMBO_WINDOW = 7000, COMBO_MAX = 4;
 const EDIT = new URLSearchParams(location.search).has("edit");
 const $ = s => document.querySelector(s);
@@ -330,7 +343,7 @@ addEventListener("resize", () => { if ($("#game").classList.contains("on")) fitS
 
 function start(){
   clearInterval(timer);
-  const li = nextIdx(); L = LEVELS[li]; SPOTS = L.spots; store.set("droot-lvl", (li + 1) % LEVELS.length);
+  const li = nextIdx(); L = LEVELS[li]; SPOTS = L.spots; curLi = li;
   $("#scene").src = "assets/img/" + L.img; $("#baBefore").src = "assets/img/" + L.img; $("#baAfter").src = "assets/img/" + L.after;
   $("#countLvl").textContent = L.name;
   reveals = []; calm = new Image(); calm.src = "assets/img/" + L.after;
@@ -554,8 +567,18 @@ function finish(){
     if (p < 1) requestAnimationFrame(f); })(t0);
   if (n >= 4) { sfx.win(); confetti(); }
   // kupon: csak hibátlan végigjátszásért (mind a 6 megvan, 0 mellényúlás)
-  const won = n === all && S.misses === 0, pr = $("#promo");
-  pr.classList.toggle("locked", !won);
+  // haladás: hibátlan pálya → következő pálya; hiba → ugyanaz a pálya újra.
+  // A kód CSAK a legvégén jelenik meg, ha mind a 4 pálya hibátlan.
+  const perfect = n === all && S.misses === 0;
+  let done = []; try { done = JSON.parse(store.get("droot-done") || "[]"); } catch(e){}
+  if (perfect) { if (!done.includes(curLi)) done.push(curLi); store.set("droot-done", JSON.stringify(done)); store.set("droot-lvl", (curLi + 1) % LEVELS.length); }
+  const won = perfect && done.length >= LEVELS.length, pr = $("#promo");
+  pr.classList.toggle("locked", !perfect);
+  pr.classList.toggle("step", perfect && !won);
+  $("#pips").innerHTML = LEVELS.map((l, k) => `<i class="${done.includes(k) ? "ok" : ""}">${done.includes(k) ? "✓" : k + 1}</i>`).join("");
+  const left = LEVELS.length - done.length;
+  $("#stepText").textContent = `Mai ai ${left} ${left === 1 ? "nivel" : "niveluri"} până la codul de reducere de 20%.`;
+  if (won) { store.set("droot-done", "[]"); }
   pr.style.animation = "none"; pr.offsetWidth; pr.style.animation = "";
   $("#lockStat").textContent = `Acum: ${n}/${all} găsite · ${S.misses} ${S.misses === 1 ? "greșeală" : "greșeli"}`;
   $("#cta").textContent = won ? "Folosește reducerea" : "Programează un demo gratuit";
@@ -604,8 +627,9 @@ $("#pCopy").onclick = () => {
 };
 $("#go").onclick = start;
 $("#retry").onclick = () => { showBest(); start(); };
+$("#nextLvl").onclick = () => { showBest(); start(); };
 $("#again").onclick = () => { showBest(); start(); };
-function setAgain(){ const n = LEVELS[nextIdx()]; $("#again").textContent = `Nivelul următor: ${n.name} →`; }
+function setAgain(){ const n = LEVELS[nextIdx()]; $("#again").textContent = n === L ? `Reia nivelul: ${n.name} →` : `Nivelul următor: ${n.name} →`; $("#nextLvl").textContent = `Nivelul următor: ${n.name} →`; }
 </script>
 </body>
 </html>
