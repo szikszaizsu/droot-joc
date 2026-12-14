@@ -68,8 +68,8 @@ h1,.endtitle{font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.03
 .vig{position:absolute;inset:0;border-radius:var(--rl);pointer-events:none;box-shadow:inset 0 0 0 0 rgba(244,246,241,0);transition:box-shadow .3s;z-index:2}
 #game.low .vig{animation:vig .5s ease-in-out infinite alternate}
 .spot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:3}
-.spot.found{border:5px solid var(--lime);box-shadow:0 0 0 4px rgba(8,17,30,.4),0 0 34px rgba(201,226,2,.7);animation:ring .5s cubic-bezier(.3,1.6,.5,1)}
-.spot.found::after{content:"✓";position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--ink);font-size:20px;font-weight:900;display:grid;place-items:center}
+.spot.found{background:var(--lime);border:3px solid #fff;box-shadow:0 4px 14px rgba(8,17,30,.35);animation:ring .45s cubic-bezier(.3,1.6,.5,1)}
+.spot.found::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:900}
 .spot.missed{border:5px dashed var(--paper);animation:blink .7s ease-in-out infinite}
 .spot.hint{border:4px dashed var(--lime);background:rgba(201,226,2,.12);animation:hint 1s ease-in-out infinite}
 .spot.edit{border:3px dashed #fff;background:rgba(201,226,2,.25)}
@@ -396,7 +396,7 @@ function addScore(n){
 
 /* ---------- rajz ---------- */
 function drawSpot(s, cls){
-  const d = document.createElement("div"), w = stage.clientWidth * s.r / 50;
+  const d = document.createElement("div"), w = (cls === "found" || cls === "missed") ? 38 : stage.clientWidth * s.r / 50;
   Object.assign(d.style, { left:s.x + "%", top:s.y + "%", width:w + "px", height:w + "px" });
   d.className = "spot " + cls; stage.appendChild(d); return d;
 }
