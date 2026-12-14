@@ -572,13 +572,22 @@ function finish(){
   const perfect = n === all && S.misses === 0;
   let done = []; try { done = JSON.parse(store.get("droot-done") || "[]"); } catch(e){}
   if (perfect) { if (!done.includes(curLi)) done.push(curLi); store.set("droot-done", JSON.stringify(done)); store.set("droot-lvl", (curLi + 1) % LEVELS.length); }
-  const won = perfect && done.length >= LEVELS.length, pr = $("#promo");
+  const won = perfect && (curLi === LEVELS.length - 1 || done.length >= LEVELS.length), pr = $("#promo");
   pr.classList.toggle("locked", !perfect);
   pr.classList.toggle("step", perfect && !won);
   $("#pips").innerHTML = LEVELS.map((l, k) => `<i class="${done.includes(k) ? "ok" : ""}">${done.includes(k) ? "✓" : k + 1}</i>`).join("");
   const left = LEVELS.length - done.length;
   $("#stepText").textContent = `Mai ai ${left} ${left === 1 ? "nivel" : "niveluri"} până la codul de reducere de 20%.`;
-  if (won) { store.set("droot-done", "[]"); }
+  if (won) {
+    store.set("droot-done", "[]"); store.set("droot-lvl", "0");
+    // ünneplés: nincs visszalépés az elejére, csak a kód + nagy konfetti
+    $("#rank").textContent = "Felicitări!";
+    $("#endTitle").innerHTML = "Ai trecut toate cele 4 niveluri.<br>Codul <em>−20%</em> e al tău!";
+    $("#again").style.display = "none";
+    setTimeout(() => { $("#promo").scrollIntoView({ behavior:"smooth", block:"center" }); }, 900);
+    setTimeout(() => { sfx.win(); confetti(260, 7000); }, 300);
+    setTimeout(() => confetti(160, 4000), 2600);
+  } else { $("#again").style.display = ""; }
   pr.style.animation = "none"; pr.offsetWidth; pr.style.animation = "";
   $("#lockStat").textContent = `Acum: ${n}/${all} găsite · ${S.misses} ${S.misses === 1 ? "greșeală" : "greșeli"}`;
   $("#cta").textContent = won ? "Folosește reducerea" : "Programează un demo gratuit";
@@ -605,17 +614,17 @@ function sweepBA(){
 }
 
 /* konfetti */
-function confetti(){
+function confetti(N = 140, DUR = 4500){
   const cv = $("#confetti"), c = cv.getContext("2d"), d = devicePixelRatio || 1;
   cv.width = innerWidth * d; cv.height = innerHeight * d; c.setTransform(d, 0, 0, d, 0, 0);
   const cols = ["#C9E202", "#64701B", "#D0D5DD"];
-  let ps = Array.from({ length:140 }, () => ({ x:Math.random() * innerWidth, y:-20 - Math.random() * innerHeight * .6, vx:(Math.random() - .5) * 2, vy:2 + Math.random() * 3, r:Math.random() * 6, vr:(Math.random() - .5) * .3, w:6 + Math.random() * 6, h:10 + Math.random() * 8, col:cols[Math.floor(Math.random() * 3)] }));
+  let ps = Array.from({ length:N }, () => ({ x:Math.random() * innerWidth, y:-20 - Math.random() * innerHeight * .6, vx:(Math.random() - .5) * 2, vy:2 + Math.random() * 3, r:Math.random() * 6, vr:(Math.random() - .5) * .3, w:6 + Math.random() * 6, h:10 + Math.random() * 8, col:cols[Math.floor(Math.random() * 3)] }));
   const t0 = performance.now();
   (function f(t){
     c.clearRect(0, 0, innerWidth, innerHeight);
     ps.forEach(p => { p.x += p.vx + Math.sin((t + p.r * 900) / 400); p.y += p.vy; p.r += p.vr;
       c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.col; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore(); });
-    if (t - t0 < 4500) requestAnimationFrame(f); else c.clearRect(0, 0, innerWidth, innerHeight);
+    if (t - t0 < DUR) requestAnimationFrame(f); else c.clearRect(0, 0, innerWidth, innerHeight);
   })(t0);
 }
 
