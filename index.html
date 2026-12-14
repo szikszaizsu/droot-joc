@@ -122,6 +122,15 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .promo .code{display:flex;align-items:center;gap:8px;width:100%;background:#fff;border-radius:999px;padding:6px 6px 6px 20px;margin-top:4px}
 .promo .code b{flex:1;text-align:left;font-size:22px;font-weight:900;letter-spacing:.12em}
 .promo .code button{height:46px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:17px;font-weight:800}
+.promo .lockbox{display:none;flex-direction:column;align-items:center;gap:10px;width:100%}
+.promo.locked{background:var(--g4)}
+.promo.locked .wonbox{display:none}
+.promo.locked .lockbox{display:flex}
+.promo.locked .pv{color:var(--g2)}
+.promo .wonbox{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.promo .lt{font-size:18px;line-height:1.4;font-weight:600;color:var(--g1);max-width:340px}
+.promo .ls{font-size:17px;font-weight:800;color:var(--ink);background:#fff;border-radius:999px;padding:8px 16px}
+.promo .lockbox .btn{min-height:56px;font-size:19px}
 @keyframes promoin{from{opacity:0;transform:scale(.85) rotate(-2deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
 
@@ -151,7 +160,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
       <div class="kicker" id="lvlKicker">Joc · 60 de secunde</div>
       <h1>Găsește <em>haosul</em> din clinică.</h1>
     </div>
-    <p class="lead">6 probleme ascunse. Fiecare găsită valorează puncte. Cu cât ești mai rapid, cu atât crește combo-ul.</p>
+    <p class="lead">6 probleme ascunse. Găsește-le pe toate, fără nicio greșeală, și primești <b style="color:var(--ink)">20% reducere</b>.</p>
     <div class="boxes">
       <div><b>6</b><span>probleme</span></div>
       <div><b>×4</b><span>combo</span></div>
@@ -203,10 +212,19 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
       <div><b id="sTime">0s</b><span>timp rămas</span></div>
     </div>
     <div class="promo" id="promo">
-      <div class="pk">Cadou pentru tine</div>
-      <div class="pv">−20%</div>
-      <div class="pt">la abonamentul dROOT</div>
-      <div class="code"><b id="pCode">DROOT20</b><button id="pCopy">Copiază</button></div>
+      <div class="wonbox">
+        <div class="pk">Cadou pentru tine</div>
+        <div class="pv">−20%</div>
+        <div class="pt">la abonamentul dROOT</div>
+        <div class="code"><b id="pCode">DROOT20</b><button id="pCopy">Copiază</button></div>
+      </div>
+      <div class="lockbox">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#08111E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <div class="pv">−20%</div>
+        <div class="lt">Codul de reducere se deblochează doar dacă găsești toate cele 6 probleme, fără nicio greșeală.</div>
+        <div class="ls" id="lockStat"></div>
+        <button class="btn" id="retry">Încearcă din nou →</button>
+      </div>
     </div>
     <div class="ba" id="ba">
       <img id="baBefore" src="assets/img/receptie-haos.jpg" alt="Fără dROOT">
@@ -219,7 +237,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <div class="hint2">Trage de cerc și vezi diferența</div>
     <div class="list" id="list"></div>
     <div class="btns">
-      <a class="btn glow" href="https://droot.ro" target="_blank" rel="noopener">Folosește reducerea</a>
+      <a class="btn glow" id="cta" href="https://droot.ro" target="_blank" rel="noopener">Folosește reducerea</a>
       <button class="btn ghost" id="share" style="display:none">Provoacă un coleg</button>
       <button class="btn ghost" id="again">Joacă din nou</button>
     </div>
@@ -316,7 +334,7 @@ function start(){
   $("#scene").src = "assets/img/" + L.img; $("#baBefore").src = "assets/img/" + L.img; $("#baAfter").src = "assets/img/" + L.after;
   $("#countLvl").textContent = L.name;
   reveals = []; calm = new Image(); calm.src = "assets/img/" + L.after;
-  S = { found:new Set(), left:GAME_TIME, score:0, combo:1, maxCombo:1, lastHit:0, running:false };
+  S = { found:new Set(), left:GAME_TIME, score:0, combo:1, maxCombo:1, lastHit:0, running:false, misses:0 };
   stage.querySelectorAll(".spot,.miss,.float").forEach(e => e.remove());
   $("#dots").innerHTML = SPOTS.map(() => "<i></i>").join("");
   $("#score").textContent = "0"; setCombo(1); renderTime();
@@ -451,6 +469,7 @@ function hit(i, px, py){
 function miss(x, y){
   const m = document.createElement("div"); m.className = "miss"; m.style.left = x + "%"; m.style.top = y + "%";
   stage.appendChild(m); setTimeout(() => m.remove(), 450);
+  S.misses++;
   S.left = Math.max(S.left - MISS_PENALTY, 0); renderTime(); setCombo(1);
   floatText(x, y, `−${MISS_PENALTY}s`, "minus");
   stage.classList.remove("shake"); stage.offsetWidth; stage.classList.add("shake");
@@ -521,6 +540,12 @@ function finish(){
     el.innerHTML = `${Math.round(total * e)}<small>${bonus ? `puncte · bonus timp +${bonus}` : "puncte"}${total >= best && total > 0 ? " · record nou!" : ""}</small>`;
     if (p < 1) requestAnimationFrame(f); })(t0);
   if (n >= 4) { sfx.win(); confetti(); }
+  // kupon: csak hibátlan végigjátszásért (mind a 6 megvan, 0 mellényúlás)
+  const won = n === all && S.misses === 0, pr = $("#promo");
+  pr.classList.toggle("locked", !won);
+  pr.style.animation = "none"; pr.offsetWidth; pr.style.animation = "";
+  $("#lockStat").textContent = `Acum: ${n}/${all} găsite · ${S.misses} ${S.misses === 1 ? "greșeală" : "greșeli"}`;
+  $("#cta").textContent = won ? "Folosește reducerea" : "Programează un demo gratuit";
   sweepBA(); setAgain();
   if (navigator.share) { const sh = $("#share"); sh.style.display = ""; sh.onclick = () => navigator.share({ title:"dROOT – Găsește haosul", text:`Am făcut ${total} de puncte. Poți mai mult?`, url:location.href }).catch(() => {}); }
 }
@@ -565,6 +590,7 @@ $("#pCopy").onclick = () => {
   try { navigator.clipboard.writeText(PROMO_CODE).then(done, done); } catch(e){ done(); }
 };
 $("#go").onclick = start;
+$("#retry").onclick = () => { showBest(); start(); };
 $("#again").onclick = () => { showBest(); start(); };
 function setAgain(){ const n = LEVELS[nextIdx()]; $("#again").textContent = `Nivelul următor: ${n.name} →`; }
 </script>
